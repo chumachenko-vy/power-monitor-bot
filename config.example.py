@@ -32,6 +32,6 @@ SCHEDULE_CHECK_INTERVAL = 900            # seconds (15 min)
 NOTIFY_BEFORE_MINUTES = 30               # warn N minutes before outage
 
 # ─── Baskerville42 (primary schedule source) ──────────────────
-BASKERVILLE_URL = "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv.json"
+BASKERVILLE_URL = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv.json"
 SCHEDULE_ENABLED = True
 
