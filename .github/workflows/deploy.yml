@@ -1,0 +1,36 @@
+name: Deploy bot to GCE VM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bot.py'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy bot.py to VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: "bot.py"
+          target: "/home/${{ secrets.VM_USER }}/"
+
+      - name: Restart service
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            sudo cp /home/${{ secrets.VM_USER }}/bot.py /opt/power_monitor_bot/bot.py
+            sudo chown powerbot:powerbot /opt/power_monitor_bot/bot.py
+            sudo systemctl restart powerbot
+            sleep 2
+            sudo systemctl is-active powerbot
