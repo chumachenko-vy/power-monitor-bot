@@ -297,9 +297,14 @@ async def fetch_schedule():
 async def _notify_schedule_change(old_snap: dict, new_snap: dict):
     """Повідомити підписників якщо їхній графік змінився."""
     for g in new_snap:
-        if g not in old_snap or old_snap[g] == new_snap[g]:
+        old_g = old_snap.get(g, [])
+        if old_g == new_snap[g]:
             continue
-        old_times = ", ".join(f"{mins_to_hm(s)}—{mins_to_hm(e)}" for s, e in old_snap.get(g, []))
+        # Не відправляти при першому старті (коли old був порожній)
+        if not old_g:
+            logger.info(f"📅 Перший завантаж графіка для групи {g}, пропускаємо нотифікацію")
+            continue
+        old_times = ", ".join(f"{mins_to_hm(s)}—{mins_to_hm(e)}" for s, e in old_g)
         new_times = ", ".join(f"{mins_to_hm(s)}—{mins_to_hm(e)}" for s, e in new_snap[g])
         if not old_times:
             old_times = "немає"
